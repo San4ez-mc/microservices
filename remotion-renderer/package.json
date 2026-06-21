@@ -9,6 +9,7 @@
     "render": "remotion render src/composition/index.ts Karaoke src/output.mp4"
   },
   "dependencies": {
+    "@remotion/bundler": "^4.0.481",
     "@remotion/cli": "^4.0.291",
     "@remotion/renderer": "^4.0.291",
     "axios": "^1.9.0",

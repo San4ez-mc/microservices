@@ -1,6 +1,7 @@
 const express = require("express");
 const renderRoute = require("./routes/render");
 const statusRoute = require("./routes/status");
+const { ensureOutputDir, OUTPUT_DIR } = require("./utils/output");
 
 const app = express();
 app.use(express.json({ limit: "25mb" }));
@@ -8,6 +9,9 @@ app.use(express.json({ limit: "25mb" }));
 app.get("/health", (_req, res) => {
   res.json({ jsonrpc: "2.0", id: null, result: { ok: true, service: "remotion-renderer" } });
 });
+
+ensureOutputDir();
+app.use("/files", express.static(OUTPUT_DIR, { maxAge: "1h" }));
 
 app.use("/render", renderRoute);
 app.use("/status", statusRoute);
