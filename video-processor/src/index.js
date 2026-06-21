@@ -21,6 +21,7 @@ app.use("/files", express.static(OUTPUT_DIR, { maxAge: "1h" }));
 
 app.use("/extract-audio", extractAudioRoute);
 app.use("/transcribe", transcribeRoute);
+app.use("/heygen-generate", require("./routes/heygenGenerate"));
 app.use("/smart-cut", smartCutRoute);
 app.use("/burn-subtitles", burnSubtitlesRoute);
 app.use("/thumbnail", thumbnailRoute);
