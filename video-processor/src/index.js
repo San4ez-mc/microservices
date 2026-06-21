@@ -1,9 +1,11 @@
 const express = require("express");
 const extractAudioRoute = require("./routes/extractAudio");
+const transcribeRoute = require("./routes/transcribe");
 const smartCutRoute = require("./routes/smartCut");
 const burnSubtitlesRoute = require("./routes/burnSubtitles");
 const thumbnailRoute = require("./routes/thumbnail");
 const adaptPlatformRoute = require("./routes/adaptPlatform");
+const { ensureOutputDir, OUTPUT_DIR } = require("./utils/output");
 const { ok, err } = require("./utils/mcp");
 
 const app = express();
@@ -13,7 +15,12 @@ app.get("/health", (_req, res) => {
   res.json(ok({ body: {} }, { ok: true, service: "video-processor" }));
 });
 
+// Persistent rendered outputs (so funnels/Telegram can fetch by public URL).
+ensureOutputDir().catch(() => {});
+app.use("/files", express.static(OUTPUT_DIR, { maxAge: "1h" }));
+
 app.use("/extract-audio", extractAudioRoute);
+app.use("/transcribe", transcribeRoute);
 app.use("/smart-cut", smartCutRoute);
 app.use("/burn-subtitles", burnSubtitlesRoute);
 app.use("/thumbnail", thumbnailRoute);
