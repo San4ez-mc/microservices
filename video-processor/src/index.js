@@ -23,6 +23,7 @@ app.use("/extract-audio", extractAudioRoute);
 app.use("/transcribe", transcribeRoute);
 app.use("/heygen-generate", require("./routes/heygenGenerate"));
 app.use("/gemini", require("./routes/geminiVideo"));
+app.use("/animate-image", require("./routes/animateImage"));
 app.use("/smart-cut", smartCutRoute);
 app.use("/burn-subtitles", burnSubtitlesRoute);
 app.use("/thumbnail", thumbnailRoute);
