@@ -1,0 +1,197 @@
+<!doctype html><html><head><meta charset="utf-8"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;font-family:'Montserrat','DejaVu Sans',Arial,sans-serif;color:#fff}
+.panorama{position:relative;display:flex}
+.slide{position:relative;flex-shrink:0;overflow:hidden}
+
+/* Background layers */
+.bg-color{position:absolute;inset:0}
+.bg-gen{position:absolute;inset:0}
+
+/* Divider between slides */
+.divider{position:absolute;top:8%;bottom:8%;right:0;width:1px;background:rgba(255,255,255,0.12)}
+
+/* Silhouette — fills slide width, anchored to bottom */
+.sil{
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:85%;
+  max-height:92%;
+  object-fit:contain;
+  object-position:bottom center;
+}
+
+/* Top vignette — ensures number + handle readability */
+.top-vig{
+  position:absolute;top:0;left:0;right:0;height:30%;
+  background:linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.4) 55%,transparent 100%)
+}
+/* Bottom vignette — text readability */
+.bot-vig{
+  position:absolute;bottom:0;left:0;right:0;height:42%;
+  background:linear-gradient(0deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 45%,transparent 100%)
+}
+
+/* Large decorative background number */
+.bg-num{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-60%);
+  font-size:52vh;font-weight:900;
+  color:rgba(255,255,255,0.04);
+  line-height:1;
+  user-select:none;
+  letter-spacing:-.04em;
+  white-space:nowrap;
+}
+
+/* Top row: slide number + brand handle */
+.top-row{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5.5vh 6vw 0;
+}
+.slide-num{font-size:2.1vh;font-weight:700;opacity:.55;letter-spacing:.1em}
+.brand{font-size:2.1vh;font-weight:700;opacity:.75;letter-spacing:.03em;text-transform:lowercase}
+
+/* Accent line above title */
+.accent-bar{height:4px;border-radius:2px;margin-bottom:1.4vh}
+
+/* Bottom text block */
+.bot-block{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:0 7% 7vh;
+  display:flex;flex-direction:column;gap:0
+}
+.title{
+  font-size:7vh;font-weight:900;line-height:.92;
+  text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 60px rgba(0,0,0,.7);
+  word-break:break-word;letter-spacing:-.01em;
+  margin-bottom:1.6vh;
+}
+.subtitle{
+  font-size:3.1vh;font-weight:400;opacity:.88;line-height:1.38;
+  text-shadow:0 1px 10px rgba(0,0,0,.9);
+}
+</style></head><body>
+<div class="panorama" id="panorama"></div>
+<script>
+var data=__DATA__;
+var slides=Array.isArray(data.slides)?data.slides:[];
+var sw=Number(data.slideWidth||1080);
+var sh=Number(data.slideHeight||1350);
+var bg=data.bgColor||'#0f172a';
+var ac=data.accent||'#3b82f6';
+var bgs=data.bgStyle||'gradient';
+var brand=data.brandHandle||'';
+var silUrl=data.silhouetteImageUrl||'';
+
+document.body.style.width=(sw*Math.max(1,slides.length))+'px';
+document.body.style.height=sh+'px';
+
+function hexShift(h,n){
+  return '#'+[1,3,5].map(function(i){
+    return Math.min(255,Math.max(0,parseInt(h.slice(i,i+2),16)+n)).toString(16).padStart(2,'0');
+  }).join('');
+}
+function hexAlpha(h,a){
+  var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+  return 'rgba('+r+','+g+','+b+','+a+')';
+}
+
+/* Each slide gets a slightly different gradient direction/shift for variety */
+var gradients=[
+  'linear-gradient(160deg,'+hexShift(bg,22)+' 0%,'+bg+' 45%,'+hexShift(bg,-18)+' 100%)',
+  'linear-gradient(200deg,'+hexShift(bg,-10)+' 0%,'+bg+' 50%,'+hexShift(bg,28)+' 100%)',
+  'linear-gradient(135deg,'+hexShift(bg,15)+' 0%,'+hexShift(bg,-8)+' 50%,'+hexShift(bg,20)+' 100%)',
+  'linear-gradient(170deg,'+hexShift(bg,30)+' 0%,'+bg+' 60%,'+hexShift(bg,-22)+' 100%)',
+  'linear-gradient(145deg,'+hexShift(bg,-5)+' 0%,'+bg+' 40%,'+hexShift(bg,25)+' 100%)',
+];
+
+/* Slight accent colour variation per slide */
+function slideAccent(i){
+  if(i===0) return ac;
+  /* shift hue slightly by adjusting R+B channels */
+  var shifts=[[10,-5,15],[20,5,-10],[-5,15,10],[15,-10,5]];
+  var s=shifts[(i-1)%shifts.length];
+  var r=Math.min(255,Math.max(0,parseInt(ac.slice(1,3),16)+s[0]));
+  var g=Math.min(255,Math.max(0,parseInt(ac.slice(3,5),16)+s[1]));
+  var b=Math.min(255,Math.max(0,parseInt(ac.slice(5,7),16)+s[2]));
+  return '#'+r.toString(16).padStart(2,'0')+g.toString(16).padStart(2,'0')+b.toString(16).padStart(2,'0');
+}
+
+var pan=document.getElementById('panorama');
+slides.forEach(function(s,i){
+  var div=document.createElement('div');
+  div.className='slide';
+  div.style.width=sw+'px';
+  div.style.height=sh+'px';
+
+  /* Background */
+  var bgc=document.createElement('div');
+  bgc.className='bg-color';
+  bgc.style.background=gradients[i%gradients.length];
+  div.appendChild(bgc);
+
+  /* Radial accent glow */
+  var bgg=document.createElement('div');
+  bgg.className='bg-gen';
+  var sac=slideAccent(i);
+  bgg.style.background='radial-gradient(ellipse at 30% 80%,'+hexAlpha(sac,0.18)+' 0%,transparent 55%)';
+  div.appendChild(bgg);
+
+  /* Divider (not on last slide) */
+  if(i<slides.length-1){
+    var dv=document.createElement('div');dv.className='divider';div.appendChild(dv);
+  }
+
+  /* Decorative big background number */
+  var bgNum=document.createElement('div');bgNum.className='bg-num';
+  bgNum.textContent=(i+1);
+  div.appendChild(bgNum);
+
+  /* Silhouette */
+  if(silUrl){
+    var sil=document.createElement('img');
+    sil.className='sil';
+    sil.src=silUrl;
+    div.appendChild(sil);
+  }
+
+  /* Vignettes over silhouette */
+  var tv=document.createElement('div');tv.className='top-vig';div.appendChild(tv);
+  var bv=document.createElement('div');bv.className='bot-vig';div.appendChild(bv);
+
+
+  /* Bottom block */
+  var bot=document.createElement('div');bot.className='bot-block';
+
+  var bar=document.createElement('div');bar.className='accent-bar';
+  bar.style.background=slideAccent(i);
+  bar.style.width=(i===0?56:40)+'px';
+  bot.appendChild(bar);
+
+  var t=s.text||('Слайд '+(i+1));
+  var titleEl=document.createElement('div');titleEl.className='title';
+  titleEl.textContent=t;
+  /* Adaptive font: shrink for long text */
+  var len=t.length;
+  titleEl.style.fontSize=(len<18?7.2:len<32?6:len<50?5.2:4.4)+'vh';
+  bot.appendChild(titleEl);
+
+  if(s.subText){
+    var sub=document.createElement('div');sub.className='subtitle';
+    sub.textContent=s.subText;
+    bot.appendChild(sub);
+  }
+
+  div.appendChild(bot);
+  pan.appendChild(div);
+});
+</script>
+</body></html>

@@ -52,7 +52,14 @@ document.getElementById('root').style.color=fg;
 document.getElementById('d1').style.background=ac;
 document.getElementById('d2').style.background=ac;
 document.getElementById('brand').textContent=data.brandHandle||'';
-document.getElementById('title').textContent=data.title||'';
+const __titleStr=data.title||'';
+document.getElementById('title').textContent=__titleStr;
+let __titleVh=(__titleStr.length<25?6.5:__titleStr.length<45?5.4:__titleStr.length<70?4.6:3.8);
+// ФІКС (2026-09-01): довге слово без пробілів могло не влізти й ламатись посередині.
+const __longestWord=__titleStr.split(/\s+/).reduce((a,w)=>w.length>a.length?w:a,'');
+if(__longestWord.length>=13)__titleVh=Math.min(__titleVh,4.6);
+else if(__longestWord.length>=10)__titleVh=Math.min(__titleVh,5.4);
+document.getElementById('title').style.fontSize=__titleVh+'vh';
 if(data.photoUrl){
   document.getElementById('bg').style.backgroundImage='url('+data.photoUrl+')';
   document.getElementById('ov').style.display='block';

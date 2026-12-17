@@ -2,27 +2,27 @@ module.exports = {
   apps: [
     {
       name: "image-processor",
-      cwd: "./image-processor",
+      cwd: "/var/www/slides.flows.fineko.space/image-processor",
       script: "src/index.js",
-      env: { NODE_ENV: "production", PORT: 3001 }
+      env: { NODE_ENV: "production", PORT: 3011 }
     },
     {
       name: "slide-builder",
-      cwd: "./slide-builder",
+      cwd: "/var/www/slides.flows.fineko.space/slide-builder",
       script: "src/index.js",
-      env: { NODE_ENV: "production", PORT: 3002 }
+      env: { NODE_ENV: "production", PORT: 3012, PUPPETEER_TIMEOUT_MS: 60000 }
     },
     {
       name: "video-processor",
-      cwd: "./video-processor",
+      cwd: "/var/www/slides.flows.fineko.space/video-processor",
       script: "src/index.js",
-      env: { NODE_ENV: "production", PORT: 3003 }
+      env: { NODE_ENV: "production", PORT: 3013 }
     },
     {
       name: "remotion-renderer",
-      cwd: "./remotion-renderer",
+      cwd: "/var/www/slides.flows.fineko.space/remotion-renderer",
       script: "src/index.js",
-      env: { NODE_ENV: "production", PORT: 3004 }
+      env: { NODE_ENV: "production", PORT: 3014 }
     }
   ]
 };
